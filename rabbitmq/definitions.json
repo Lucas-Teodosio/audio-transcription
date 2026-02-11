@@ -1,0 +1,80 @@
+{
+  "vhosts": [{ "name": "/" }],
+  "users": [
+    {
+      "name": "stt",
+      "password": "stt",
+      "tags": "administrator"
+    }
+  ],
+  "permissions": [
+    {
+      "user": "stt",
+      "vhost": "/",
+      "configure": ".*",
+      "write": ".*",
+      "read": ".*"
+    }
+  ],
+  "exchanges": [
+    { "name": "stt.exchange", "vhost": "/", "type": "direct", "durable": true, "auto_delete": false, "internal": false, "arguments": {} },
+    { "name": "stt.retry.exchange", "vhost": "/", "type": "direct", "durable": true, "auto_delete": false, "internal": false, "arguments": {} },
+    { "name": "stt.dlx.exchange", "vhost": "/", "type": "direct", "durable": true, "auto_delete": false, "internal": false, "arguments": {} }
+  ],
+  "queues": [
+    {
+      "name": "stt.transcribe.q",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-dead-letter-exchange": "stt.dlx.exchange",
+        "x-dead-letter-routing-key": "stt.transcribe.dlq"
+      }
+    },
+    {
+      "name": "stt.transcribe.retry.q",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-message-ttl": 10000,
+        "x-dead-letter-exchange": "stt.exchange",
+        "x-dead-letter-routing-key": "stt.transcribe"
+      }
+    },
+    {
+      "name": "stt.transcribe.dlq",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {}
+    }
+  ],
+  "bindings": [
+    {
+      "source": "stt.exchange",
+      "vhost": "/",
+      "destination": "stt.transcribe.q",
+      "destination_type": "queue",
+      "routing_key": "stt.transcribe",
+      "arguments": {}
+    },
+    {
+      "source": "stt.retry.exchange",
+      "vhost": "/",
+      "destination": "stt.transcribe.retry.q",
+      "destination_type": "queue",
+      "routing_key": "stt.transcribe.retry",
+      "arguments": {}
+    },
+    {
+      "source": "stt.dlx.exchange",
+      "vhost": "/",
+      "destination": "stt.transcribe.dlq",
+      "destination_type": "queue",
+      "routing_key": "stt.transcribe.dlq",
+      "arguments": {}
+    }
+  ]
+}

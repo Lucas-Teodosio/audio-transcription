@@ -5,9 +5,53 @@ services:
       dockerfile: docker/api.Dockerfile
     container_name: stt_api
     ports:
-      - "8000:8000"
+      - "8080:8080"
     volumes:
       - ./api:/app
       - ./shared:/app/shared
+      - ./data:/app/data
     environment:
       - PYTHONUNBUFFERED=1
+    depends_on:
+      - rabbitmq
+
+  rabbitmq:
+    image: rabbitmq:3.13-management
+    container_name: stt_rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+      - ./rabbitmq/definitions.json:/etc/rabbitmq/definitions.json:ro
+      - ./rabbitmq/rabbitmq.conf:/etc/rabbitmq/rabbitmq.conf:ro
+    healthcheck:
+      test: [ "CMD", "rabbitmq-diagnostics", "-q", "ping" ]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    environment:
+      - PYTHONUNBUFFERED=1
+      - RABBITMQ_HOST=rabbitmq
+      - RABBITMQ_PORT=5672
+      - RABBITMQ_USER=stt
+      - RABBITMQ_PASSWORD=stt
+
+  worker:
+    build:
+      context: .
+      dockerfile: docker/worker.Dockerfile
+    container_name: stt_worker
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    environment:
+      - RABBITMQ_HOST=rabbitmq
+      - RABBITMQ_PORT=5672
+      - RABBITMQ_USER=stt
+      - RABBITMQ_PASSWORD=stt
+    volumes:
+      - ./data:/app/data
+
+volumes:
+  rabbitmq_data:

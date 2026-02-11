@@ -1,0 +1,77 @@
+# =========================
+# Python
+# =========================
+__pycache__/
+*.py[cod]
+*.pyd
+*.so
+*.egg-info/
+dist/
+build/
+.eggs/
+.venv/
+venv/
+ENV/
+env/
+pip-wheel-metadata/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.pytype/
+coverage.xml
+htmlcov/
+.coverage
+*.log
+
+# =========================
+# IDE / Editor
+# =========================
+.vscode/
+.idea/
+*.iml
+*.swp
+*.swo
+
+# =========================
+# OS
+# =========================
+.DS_Store
+Thumbs.db
+
+# =========================
+# Docker / Compose
+# =========================
+docker-compose.override.yml
+
+# =========================
+# Project runtime data (NÃO subir no GitHub)
+# =========================
+data/
+!data/.gitkeep
+
+# Se você quiser versionar só a estrutura de pastas, crie arquivos .gitkeep:
+# data/uploads/.gitkeep, data/outputs/.gitkeep, data/jobs/.gitkeep, data/models/.gitkeep
+
+# =========================
+# RabbitMQ data volume (caso apareça localmente)
+# =========================
+rabbitmq_data/
+
+# =========================
+# Models / large assets (redundante, mas seguro)
+# =========================
+*.bin
+*.onnx
+*.pt
+*.gguf
+*.wav
+*.ogg
+*.opus
+*.mp3
+*.m4a
+
+# =========================
+# Misc
+# =========================
+*.tmp
+*.bak
